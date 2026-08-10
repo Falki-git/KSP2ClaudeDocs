@@ -172,20 +172,30 @@ Read on demand; not loaded at startup.
 - **`ui_and_harmony_gotchas.md`** — full text of the silent-failure traps listed above.
 - **`redux_port_checklist.md`** — porting a repo to a new Redux/Unity release.
 - **`repo_branch_models.md`** — literal branch names per repo, and the snapshot-folder rule.
-- **`settings.template.json`** — the canonical permissions file. Claude Code does **not** read
-  settings from a parent directory, so each repo owns an independent, git-tracked copy at
-  `<repo>/.claude/settings.json`. This template is not live; it's the source to copy from. After
-  changing it, push it to all 8 and confirm they match:
+- **`settings.template.json`** and **`skills-template/`** — canonical sources for the two things
+  Claude Code will **not** read from a parent directory. Settings are project-root only, and skill
+  discovery walks up only to the **repository root**, so it never reaches this folder. Each repo
+  therefore owns independent, git-tracked copies at `<repo>/.claude/settings.json` and
+  `<repo>/.claude/skills/`. These templates are not live — they are the source to copy from.
+
+  **Edit the template, never a repo's copy**, then push to all 8 and verify:
   ```bash
   cd "E:/GitHub/KSP2"
   for d in CustomizableUIRedux KerbalkindRedux MicroEngineerRedux OrbitalSurveyRedux \
            SASExtendedRedux ShowKSP2EventsRedux WASDForVABRedux SkipSplashScreenRedux; do
     cp .claude/settings.template.json "$d/.claude/settings.json"
+    rm -rf "$d/.claude/skills" && mkdir -p "$d/.claude/skills"
+    cp -r .claude/skills-template/. "$d/.claude/skills/"
   done
-  md5sum */.claude/settings.json | awk '{print $1}' | sort -u   # expect exactly one hash
+  md5sum */.claude/settings.json | awk '{print $1}' | sort -u        # expect exactly one hash
+  md5sum */.claude/skills/*/SKILL.md | awk '{print $1}' | sort | uniq -c   # expect 8 of each
   ```
-  Copies are deliberate: they drift, but drift is visible and fixable. Links were invisible when
-  they broke.
+  Duplicated copies are deliberate: they can drift, but drift is **visible and fixable**, whereas
+  a broken link was invisible. Do not "improve" this with links.
+
+  > `rm -rf` on a repo's `skills/` can fail with *Device or resource busy* if a Claude session is
+  > running in that repo — the `cp -r` still overwrites correctly, so verify by hash rather than
+  > assuming the copy failed.
 
 Per-repo, in that repo's own `.claude/`: **`mod_specifics.md`** — the mod's purpose, folder, entry
 point, design, build notes.

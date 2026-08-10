@@ -1,0 +1,12 @@
+# This repo tracks ONLY the shared Claude setup that lives in this folder.
+# Everything else here (mod repos, snapshots, game dumps, reference sources) is
+# ignored, so `git status` stays meaningful.
+/*
+!/.gitignore
+!/.gitattributes
+!/README.md
+!/CLAUDE.md
+!/.claude/
+
+# NOTE: `git clean -fdx` from this worktree would delete every ignored path,
+# i.e. all of E:\GitHub\KSP2. Never run it here. Plain `git clean -fd` is safe.
